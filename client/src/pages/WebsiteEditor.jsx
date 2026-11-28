@@ -278,12 +278,12 @@ useEffect(() => {
         </div>
     )
 
-    function Header({onclose}) {
+      function Header({onclose}) {
         return (
             <div className='h-14 px-4 flex items-center justify-between border-b border-white/10'>
                 <span>{website.title}</span>
-                {/* {onclose&& */}
-                {/* // <button onClick={onclose}><X size={18} color='white'/></button>} */}
+                {onclose&&
+                 <button onClick={onclose}><X size={18} color='white'/></button>}
             </div>
         )
     }

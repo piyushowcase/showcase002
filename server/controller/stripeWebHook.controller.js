@@ -3,7 +3,7 @@ import { User } from "../models/user.model.js";
 
 export const stripeWebHook=async(req,res)=>{
    
-   const sign=req.headers["stripe_signature"]
+   const sign=req.headers["stripe-signature"]
    let event;
     try {
         
@@ -27,5 +27,5 @@ event= stripe.webhooks.constructEvent(
             plan
         })
     }
-    return res.json({recived:true})
+    return res.json({ received:true})
 }

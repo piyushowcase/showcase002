@@ -21,7 +21,7 @@ const App = () => {
         <Route path='/dashboard' element={userData ? <Dashboard /> : <Home />}></Route>
       <Route path='/generate' element ={userData?<Generate/>:<Home/>}/>
     <Route path='/editor/:id' element ={userData?<WebsiteEditor/>:<Home/>}/>
-        <Route path='/site/:id' element ={userData?<LiveSite/>:<Home/>}/>
+<Route path='/site/:slug' element={<LiveSite />} />
               <Route path='/pricing' element ={userData?<Pricing/>:<Home/>}/>
 
         </Routes>

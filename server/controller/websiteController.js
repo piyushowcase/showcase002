@@ -265,17 +265,9 @@ export  const deploy=async(req,res)=>{
 
 export const getWebsiteBySlug = async (req, res) => {
   try {
-    const { slug } = req.params;
-    if (!slug) {
-      return res.status(400).json({ message: "Slug is required" });
-    }
+   
 
-    // If you want only the owner to view:
-    // const filter = { slug, user: req.user._id };
-    // If you want deployed/public live sites to load by slug:
-    const filter = { slug };
-
-    const website = await Website.findOne(filter);
+    const website = await Website.findOne( {slug: req.params.slug});
 
     if (!website) {
       return res.status(404).json({ message: "website not found" });
@@ -283,7 +275,9 @@ export const getWebsiteBySlug = async (req, res) => {
 
     return res.status(200).json(website);
   } catch (error) {
+    console.log(error)
     return res.status(500).json({
+
       message: `get by slug website error ${error.message || error}`,
     });
   }

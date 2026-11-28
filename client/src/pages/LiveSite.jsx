@@ -10,15 +10,14 @@ export const LiveSite = () => {
 const { id } = useParams()
   useEffect(() => {
    
-    setLoading(true)
-    setError("")
+   
 
     const handleGetWebsite = async () => {
       try {
         const result = await axios.get(`${serverUrl}/api/website/get-by-slug/${id}`, {
           withCredentials: true,
         })
-       
+       console.log(html);
         setHtml(result.data.latestCode || "")
       } catch (err) {
         

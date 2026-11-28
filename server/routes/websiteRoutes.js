@@ -8,5 +8,5 @@ websiteRouter.get("/get-by-id/:id",isAuth,getWesiteById)
 websiteRouter.post("/update/:id",isAuth,changes)
 websiteRouter.get("/get-all",isAuth,getAll)
 websiteRouter.get("/deploy/:id",isAuth,deploy)
-websiteRouter.get("/get-by-slug/:slug",isAuth,getWebsiteBySlug)
+websiteRouter.get("/get-by-slug/:slug",getWebsiteBySlug)
 export default websiteRouter

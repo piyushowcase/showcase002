@@ -84,11 +84,14 @@ useEffect(() => {
         handleGetWebsite()
 
     }, [id])
-
-    // Render via srcDoc with a white backdrop so the iframe doesn't show black
     useEffect(() => {
-        if (!iframeRef.current) return;
-        iframeRef.current.srcdoc = code || "";
+        if (!iframeRef.current || !code) return;
+
+        const blob = new Blob([code], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        iframeRef.current.src = url;
+
+        return () => URL.revokeObjectURL(url);
     }, [code]);
 
 
@@ -134,7 +137,7 @@ useEffect(() => {
                 <button disabled={updateLoading} onClick={handleUpdate} className='py-3 px-4 rounded-2xl bg-white text-black'><Send size={14}/></button>
                 </div></div></>
             </aside>
-            <div className="flex-1 flex flex-col min-h-0">
+            <div className="flex-1 flex flex-col">
                 <div className='h-14 px-4 flex justify-between items-center border-b border-white/10 bg-black/80'>
                     <span className='text-sm text-zinc-400'>Line Preview</span>
                     <div className='flex items-center gap-2'>
@@ -152,14 +155,7 @@ useEffect(() => {
                         <button className='p-2' onClick={() => setShowPreviewed(true)}><Monitor size={18} /></button>
                     </div>
                 </div>
-                <div className="flex-1 w-full min-h-0 bg-white">
-                    <iframe
-                        ref={iframeRef}
-                        className="w-full h-full block border-0 bg-white"
-                        title="Website preview"
-                        sandbox="allow-scripts allow-same-origin allow-forms"
-                    />
-                </div>
+                <iframe ref={iframeRef} className="flex-1 w-full border-0" title="Website preview"  sandbox='allow-scripts allow-same-origin allow-forms' />
             </div>
             
 
@@ -184,14 +180,67 @@ useEffect(() => {
                 )
                 }
         </AnimatePresence>
-                    <AnimatePresence>
-                    {showPreviewed &&
-                   (<motion.div
-                    className='fixed inset-0 z-[9999] bg-black' >
-                        <iframe className='w-full h-full bg-white' srcDoc={code}  sandbox='allow-scripts allow-same-origin allow-forms' />
-                        <button className='absolute top-4 right-4 p-2 bg-black/70 rounded-lg' onClick={()=>setShowPreviewed(false)}><X/></button>
-                        </motion.div>)}
-                 </AnimatePresence>
+<AnimatePresence>
+  {showPreviewed && (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="fixed inset-0 z-[9999] bg-black"
+    >
+      <iframe
+        className="w-full h-full bg-white border-0"
+        srcDoc={code}
+        title="Fullscreen preview"
+        sandbox="allow-scripts allow-same-origin allow-forms"
+        onLoad={(e) => {
+          const doc = e.currentTarget.contentDocument
+          if (!doc) return
+
+          doc.addEventListener(
+            'click',
+            (event) => {
+              const link = event.target?.closest?.('a')
+              if (!link) return
+              const href = (link.getAttribute('href') || '').trim()
+              if (!href) return
+
+              if (/^https?:\/\//i.test(href)) {
+                event.preventDefault()
+                window.open(href, '_blank', 'noopener,noreferrer')
+                return
+              }
+
+              event.preventDefault()
+              const targetId = href.replace(/^[#/.]+/, '').replace(/\.html$/i, '')
+              const targetEl = targetId ? doc.getElementById(targetId) : null
+              if (targetEl) {
+                targetEl.scrollIntoView({ behavior: 'smooth' })
+              }
+            },
+            true
+          )
+
+          doc.addEventListener(
+            'submit',
+            (event) => {
+              event.preventDefault()
+            },
+            true
+          )
+        }}
+      />
+      <button
+        type="button"
+        aria-label="Close fullscreen preview"
+        className="absolute top-4 right-4 z-[10000] p-2 bg-black/70 text-white rounded-lg hover:bg-black"
+        onClick={() => setShowPreviewed(false)}
+      >
+        <X />
+      </button>
+    </motion.div>
+  )}
+</AnimatePresence>
         
         <AnimatePresence>
             {showChat &&
@@ -233,8 +282,8 @@ useEffect(() => {
         return (
             <div className='h-14 px-4 flex items-center justify-between border-b border-white/10'>
                 <span>{website.title}</span>
-                {onclose&&
-                <button onClick={onclose}><X size={18} color='white'/></button>}
+                {/* {onclose&& */}
+                {/* // <button onClick={onclose}><X size={18} color='white'/></button>} */}
             </div>
         )
     }
